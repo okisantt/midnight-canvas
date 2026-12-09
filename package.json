@@ -8,6 +8,8 @@
     "check": "node tools/visual-check.mjs"
   },
   "devDependencies": {
-    "playwright-core": "^1.50.0"
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "playwright-core": "^1.65.2"
   }
 }

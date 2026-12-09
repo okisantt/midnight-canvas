@@ -1,0 +1,35 @@
+/* Fonts (self-hosted, OFL) and design tokens. */
+@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 300; font-display: swap; src: url('../fonts/cormorant-garamond-latin-300-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 300; font-display: swap; src: url('../fonts/cormorant-garamond-latin-300-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fonts/cormorant-garamond-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 500; font-display: swap; src: url('../fonts/cormorant-garamond-latin-500-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/cormorant-garamond-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('../fonts/manrope-latin-wght-normal.woff2') format('woff2'); }
+/* Japanese display labels only: a 10 KB subset holding exactly the glyphs used. */
+@font-face { font-family: 'Shippori Mincho'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fonts/shippori-mincho-labels.woff2') format('woff2'); unicode-range: U+3000-30FF, U+4E00-9FFF; }
+
+:root {
+  --bg: #07060b;
+  --surface: #0e0c16;
+  --offer: #120f2e;
+  --map: #0d0b26;
+  --ink: #ece8f4;
+  --body: #c6c0d4;
+  --muted: #8d879c;
+  --hair: rgba(236, 232, 244, .09);
+  --faint: rgba(236, 232, 244, .18);
+  --pink: #ff3d8b;
+  --pink-soft: #ff86b6;
+  --pink-deep: #16040c;
+  --violet: #8a5cff;
+
+  --serif: 'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --jp: 'Shippori Mincho', 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif;
+
+  --pad: clamp(20px, 5vw, 72px);
+  --max: 1320px;
+  --nav-h: 66px;
+  --ease: cubic-bezier(.22, .8, .2, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+}
