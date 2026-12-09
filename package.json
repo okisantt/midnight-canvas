@@ -1,0 +1,13 @@
+{
+  "name": "midnight-canvas-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "serve": "node tools/serve.mjs",
+    "check": "node tools/visual-check.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}
