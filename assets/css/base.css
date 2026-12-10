@@ -66,7 +66,7 @@ button { font: inherit; color: inherit; }
 .label__n::after { content: ""; display: inline-block; width: 28px; height: 1px; margin-left: 14px; vertical-align: middle; background: var(--faint); }
 .jp { font-family: var(--jp); font-weight: 500; letter-spacing: .34em; text-transform: none; color: var(--pink-soft); }
 
-.rule { display: block; width: 34px; height: 1px; background: var(--ink); opacity: .75; margin-top: 26px; }
+.rule { --reveal-o: .75; display: block; width: 34px; height: 1px; background: var(--ink); opacity: .75; margin-top: 26px; }
 .rule--left { margin-top: 22px; margin-bottom: 28px; }
 
 /* Buttons and text links */
@@ -109,20 +109,31 @@ button { font: inherit; color: inherit; }
 .ticks li { position: relative; padding-left: 28px; }
 .ticks li::before { content: ""; position: absolute; left: 0; top: .82em; width: 14px; height: 1px; background: var(--pink); }
 
-/* Custom cursor (switched on by cursor.js on mouse devices only) */
-.cursor { position: fixed; left: 0; top: 0; z-index: 200; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 12px; pointer-events: none; opacity: 0; background: rgba(236, 232, 244, 0); box-shadow: inset 0 0 0 0 rgba(236, 232, 244, 0); transition: width .35s var(--ease), height .35s var(--ease), margin .35s var(--ease), background .3s, box-shadow .3s, opacity .3s; will-change: transform; }
+/* Custom cursor (switched on by cursor.js on mouse devices only).
+   The ring is an outline on purpose: an inset shadow on a rounded box costs a long frame the first time it is drawn. */
+.cursor { position: fixed; left: 0; top: 0; z-index: 200; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 12px; pointer-events: none; opacity: 0; background: rgba(236, 232, 244, 0); outline: 1px solid transparent; outline-offset: -1px; transition: width .35s var(--ease), height .35s var(--ease), margin .35s var(--ease), background .3s, outline-color .3s, opacity .3s; will-change: transform; }
 .cursor__dot { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: rgba(236, 232, 244, .92); box-shadow: 0 1px 10px rgba(7, 6, 11, .5); transition: transform .35s var(--ease), background .3s; }
-html[data-cursor="on"] .cursor { opacity: 1; }
+html[data-cursor="on"] .cursor.is-live { opacity: 1; }
 html[data-cursor="on"], html[data-cursor="on"] a, html[data-cursor="on"] button, html[data-cursor="on"] summary { cursor: none; }
-.cursor.is-link { width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(255, 61, 139, .16); box-shadow: inset 0 0 0 1px rgba(255, 134, 182, .8); }
+.cursor.is-link { width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(255, 61, 139, .16); outline-color: rgba(255, 134, 182, .8); }
 .cursor.is-link .cursor__dot { transform: scale(.38); background: var(--pink-soft); }
-.cursor.is-scroll { width: 24px; height: 46px; margin: -23px 0 0 -12px; background: rgba(20, 18, 28, .78); box-shadow: inset 0 0 0 1px rgba(236, 232, 244, .22); }
+.cursor.is-scroll { width: 24px; height: 46px; margin: -23px 0 0 -12px; background: rgba(20, 18, 28, .78); outline-color: rgba(236, 232, 244, .22); }
 .cursor.is-scroll .cursor__dot { transform: translateY(var(--scroll-shift, 9px)); }
 .cursor.is-down .cursor__dot { transform: scale(.8); }
 
+/* Rolling price (price-roll.js): each character slides in from below as the old one leaves upward. */
+.roll { display: inline-block; white-space: nowrap; }
+.roll__col { position: relative; display: inline-block; clip-path: inset(-.14em -.4em); }
+.roll__keep, .roll__in, .roll__out { display: inline-block; }
+.roll__in { animation: roll-in .72s var(--ease) both; animation-delay: calc(80ms + var(--i, 0) * 40ms); }
+.roll__out { position: absolute; left: 0; top: 0; animation: roll-out .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 22ms); }
+.roll__out--flow { position: static; }
+@keyframes roll-in { from { transform: translateY(120%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes roll-out { from { transform: none; opacity: 1; } to { transform: translateY(-120%); opacity: 0; } }
+
 /* Scroll reveals: only when motion is on, so the page is complete without JavaScript. */
 html[data-motion="full"] [data-reveal], html[data-motion="lite"] [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 1s var(--ease), transform 1.2s var(--ease); transition-delay: var(--d, 0ms); }
-html[data-motion] [data-reveal].is-in { opacity: 1; transform: none; }
+html[data-motion] [data-reveal].is-in { opacity: var(--reveal-o, 1); transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

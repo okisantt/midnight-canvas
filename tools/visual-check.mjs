@@ -121,7 +121,7 @@ const groups = {
 export { groups, fail, base, settle, SHOTS };
 
 const extra = await import('./visual-check.motion.mjs').catch((e) => (e.code === 'ERR_MODULE_NOT_FOUND' ? null : Promise.reject(e)));
-if (extra) Object.assign(groups, extra.groups);
+if (extra) Object.assign(groups, extra.register({ withPage, fail, base, settle }));
 
 for (const [name, run] of Object.entries(groups)) {
   if (only && only !== name) continue;
