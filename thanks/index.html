@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="thanks.title">Your download — Midnight Canvas</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#07060b">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/sections.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <header class="nav is-stuck">
+    <a class="nav__brand" href="../" aria-label="Midnight Canvas">
+      <span class="nav__brand-full">Midnight Canvas</span>
+      <span class="nav__brand-mono" aria-hidden="true">MC</span>
+    </a>
+    <div class="nav__tools">
+      <a class="btn btn--small" href="../" data-i18n="back.home">Back to the site</a>
+      <div class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.aria">
+        <button type="button" data-lang="en" aria-pressed="true" title="English">EN</button>
+        <button type="button" data-lang="pt-BR" aria-pressed="false" title="Português (Brasil)">PT</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page thanks" id="main">
+    <noscript>
+      <p class="notice">This page needs JavaScript to show your downloads. Turn it on and reload the page.<br>Esta página precisa de JavaScript para mostrar seus downloads. Ative e recarregue a página.</p>
+    </noscript>
+
+    <!-- Shown when the address carries at least one well-formed file id. -->
+    <section data-thanks="ready" hidden>
+      <p class="label"><span class="label__n">✓</span><span data-i18n="thanks.label">Payment confirmed</span><span class="jp" lang="ja" aria-hidden="true">購入</span></p>
+      <h1 data-i18n="thanks.h1">Thank you. Your book is ready.</h1>
+      <span class="rule rule--left" aria-hidden="true"></span>
+      <p data-i18n="thanks.lede">Both editions are part of your purchase. Download them below.</p>
+
+      <ul class="downloads">
+        <li hidden><a class="btn btn--solid" data-download="en" target="_blank" rel="noopener noreferrer"><span data-i18n="thanks.dl.en">English edition</span><small data-i18n="thanks.dl.hint">Download PDF</small></a></li>
+        <li hidden><a class="btn btn--solid" data-download="pt" target="_blank" rel="noopener noreferrer"><span data-i18n="thanks.dl.pt">Portuguese edition</span><small data-i18n="thanks.dl.hint">Download PDF</small></a></li>
+      </ul>
+
+      <p class="notice" data-thanks="partial" hidden data-i18n="thanks.partial">One of the two download links is missing from this address. Send a message to support and you will receive the other edition.</p>
+      <p class="notice" data-i18n="thanks.notice">Save both files to your device now. This page is your download link and it is not sent by email, so add it to your bookmarks or keep its address.</p>
+      <p class="thanks__fine" data-i18n="thanks.licence">Your purchase is a personal licence. Please do not share the files or this link.</p>
+    </section>
+
+    <!-- Shown when someone opens the page without coming from the payment. -->
+    <section data-thanks="missing" hidden>
+      <p class="label"><span class="label__n">!</span><span data-i18n="thanks.missing.label">Download</span></p>
+      <h1 data-i18n="thanks.missing.h1">This download link is incomplete</h1>
+      <span class="rule rule--left" aria-hidden="true"></span>
+      <p data-i18n="thanks.missing.body">Your downloads appear here when you arrive straight from the payment. If you have paid and you are seeing this message, send a message to support with the date and time of your purchase.</p>
+      <p class="thanks__actions"><a class="link-arrow" href="../" data-i18n="thanks.missing.cta">See the e-book</a></p>
+    </section>
+
+    <p class="thanks__help"><span data-i18n="thanks.help">Problem with the download? Send a message to Oki Santt on Pinterest:</span> <a href="https://br.pinterest.com/ookitasann/" rel="noopener">pinterest.com/ookitasann</a></p>
+  </main>
+
+  <script type="module" src="../assets/js/main.js"></script>
+  <script type="module" src="../assets/js/thanks.js"></script>
+</body>
+</html>

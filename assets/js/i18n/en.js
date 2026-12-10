@@ -125,4 +125,21 @@ export default {
   'footer.support': 'Support',
   'footer.legal': 'Terms, refunds and privacy',
   'footer.rights': 'All rights reserved.',
+
+  // Download page (after payment)
+  'thanks.title': 'Your download — Midnight Canvas',
+  'thanks.label': 'Payment confirmed',
+  'thanks.h1': 'Thank you. Your book is ready.',
+  'thanks.lede': 'Both editions are part of your purchase. Download them below.',
+  'thanks.dl.en': 'English edition',
+  'thanks.dl.pt': 'Portuguese edition',
+  'thanks.dl.hint': 'Download PDF',
+  'thanks.partial': 'One of the two download links is missing from this address. Send a message to support and you will receive the other edition.',
+  'thanks.notice': 'Save both files to your device now. This page is your download link and it is not sent by email, so add it to your bookmarks or keep its address.',
+  'thanks.licence': 'Your purchase is a personal licence. Please do not share the files or this link.',
+  'thanks.help': 'Problem with the download? Send a message to Oki Santt on Pinterest:',
+  'thanks.missing.label': 'Download',
+  'thanks.missing.h1': 'This download link is incomplete',
+  'thanks.missing.body': 'Your downloads appear here when you arrive straight from the payment. If you have paid and you are seeing this message, send a message to support with the date and time of your purchase.',
+  'thanks.missing.cta': 'See the e-book',
 };

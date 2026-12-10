@@ -68,6 +68,25 @@ async function settle(page) {
   await page.waitForTimeout(400);
 }
 
+// Runs inside the page: lists anything that leaks sideways or gets cut.
+function spills() {
+  const out = [];
+  const vw = window.innerWidth;
+  if (document.documentElement.scrollWidth > vw + 1) out.push(`page is ${document.documentElement.scrollWidth}px wide in a ${vw}px window`);
+  const visible = (el) => { const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden' && el.getClientRects().length > 0; };
+  for (const el of document.querySelectorAll('h1,h2,h3,p,li,a,button,summary,dt,dd,[role=tab]')) {
+    if (!visible(el) || el.closest('[data-allow-bleed]')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0) continue;
+    if (r.left < -1 || r.right > vw + 1) out.push(`<${el.tagName.toLowerCase()}> "${el.textContent.trim().slice(0, 30)}" spills outside (${Math.round(r.left)}..${Math.round(r.right)})`);
+  }
+  for (const el of document.querySelectorAll('nav a, nav button, .btn, [role=tab]')) {
+    if (!visible(el)) continue;
+    if (el.scrollWidth > el.clientWidth + 1) out.push(`<${el.tagName.toLowerCase()}> "${el.textContent.trim().slice(0, 30)}" is clipped`);
+  }
+  return out;
+}
+
 const groups = {
   // Nothing leaks sideways or gets cut, at every size, in both languages.
   async layout() {
@@ -76,24 +95,8 @@ const groups = {
       await withPage({ viewport, where }, async (page) => {
         await page.goto(`${base}/?lang=${lang}`);
         await settle(page);
-        const report = await page.evaluate(() => {
-          const out = [];
-          const vw = window.innerWidth;
-          if (document.documentElement.scrollWidth > vw + 1) out.push(`page is ${document.documentElement.scrollWidth}px wide in a ${vw}px window`);
-          const visible = (el) => { const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden' && el.getClientRects().length > 0; };
-          for (const el of document.querySelectorAll('h1,h2,h3,p,li,a,button,summary,dt,dd,[role=tab]')) {
-            if (!visible(el) || el.closest('[data-allow-bleed]')) continue;
-            const r = el.getBoundingClientRect();
-            if (r.width === 0) continue;
-            if (r.left < -1 || r.right > vw + 1) out.push(`<${el.tagName.toLowerCase()}> "${el.textContent.trim().slice(0, 30)}" spills outside (${Math.round(r.left)}..${Math.round(r.right)})`);
-          }
-          for (const el of document.querySelectorAll('nav a, nav button, .btn, [role=tab]')) {
-            if (!visible(el)) continue;
-            if (el.scrollWidth > el.clientWidth + 1) out.push(`<${el.tagName.toLowerCase()}> "${el.textContent.trim().slice(0, 30)}" is clipped`);
-          }
-          if (document.documentElement.lang !== new URLSearchParams(location.search).get('lang')) out.push(`html lang is ${document.documentElement.lang}`);
-          return out;
-        });
+        const report = await page.evaluate(spills);
+        if ((await page.evaluate(() => document.documentElement.lang)) !== lang) report.push('html lang did not follow ?lang=');
         for (const r of report) fail(where, r);
         if (!only || argv.includes('--shots')) await page.screenshot({ path: path.join(SHOTS, `page-${viewport[0]}-${lang}.jpg`), fullPage: true, type: 'jpeg', quality: 70 });
       });
@@ -115,6 +118,65 @@ const groups = {
       const hidden = await page.evaluate(() => [...document.querySelectorAll('main section')].filter((s) => getComputedStyle(s).opacity === '0' || getComputedStyle(s).visibility === 'hidden').length);
       if (hidden) fail(where, `${hidden} sections are invisible without JavaScript`);
     });
+  },
+
+  // The page a buyer lands on after paying: download links only for well-formed file ids.
+  async thanks() {
+    const ID_EN = '1AbC_dEf-GhIjKlMnOpQrStUvWxYz0123';
+    const ID_PT = '1ZyX_wVu-TsRqPoNmLkJiHgFeDcBa9876';
+    const state = (page) => page.evaluate(() => {
+      const shown = (el) => Boolean(el) && !el.closest('[hidden]') && el.getClientRects().length > 0;
+      return {
+        links: [...document.querySelectorAll('a[data-download]')].filter(shown).map((a) => a.href),
+        ready: shown(document.querySelector('[data-thanks="ready"]')),
+        missing: shown(document.querySelector('[data-thanks="missing"]')),
+        partial: shown(document.querySelector('[data-thanks="partial"]')),
+        support: [...document.querySelectorAll('a[href^="https://br.pinterest.com/ookitasann"]')].some(shown),
+        robots: document.querySelector('meta[name=robots]')?.content ?? '',
+        drive: [...document.querySelectorAll('a[href*="drive.google.com"]')].length,
+      };
+    });
+    for (const viewport of [[390, 844], [1440, 900]]) for (const lang of LANGS) {
+      const where = `thanks ${viewport[0]} ${lang}`;
+      await withPage({ viewport, where }, async (page) => {
+        await page.goto(`${base}/thanks/?en=${ID_EN}&pt=${ID_PT}&lang=${lang}`);
+        await settle(page);
+        const s = await state(page);
+        const want = [`https://drive.google.com/uc?export=download&id=${ID_EN}`, `https://drive.google.com/uc?export=download&id=${ID_PT}`];
+        if (s.links.join(' ') !== want.join(' ')) fail(where, `download links are ${JSON.stringify(s.links)}`);
+        if (!s.ready || s.missing || s.partial) fail(where, `wrong blocks on screen: ${JSON.stringify(s)}`);
+        if (!s.support) fail(where, 'no support link');
+        if (!/noindex/.test(s.robots)) fail(where, 'page is not marked noindex');
+        if ((await page.evaluate(() => document.documentElement.lang)) !== lang) fail(where, 'language did not follow ?lang=');
+        for (const r of await page.evaluate(spills)) fail(where, r);
+        await page.screenshot({ path: path.join(SHOTS, `thanks-${viewport[0]}-${lang}.jpg`), fullPage: true, type: 'jpeg', quality: 70 });
+      });
+    }
+    const cases = [
+      ['no ids', '', { links: 0, missing: true, partial: false }],
+      ['hostile id', `?en=${encodeURIComponent('"><img src=x onerror=alert(1)>')}&pt=${encodeURIComponent('javascript:alert(1)')}`, { links: 0, missing: true, partial: false }],
+      ['short id', '?en=abc&pt=123', { links: 0, missing: true, partial: false }],
+      ['one id', `?pt=${ID_PT}`, { links: 1, missing: false, partial: true }],
+    ];
+    for (const [name, query, want] of cases) {
+      const where = `thanks, ${name}`;
+      await withPage({ viewport: [390, 844], where }, async (page) => {
+        let dialog = false;
+        page.on('dialog', (d) => { dialog = true; d.dismiss(); });
+        await page.goto(`${base}/thanks/${query}`);
+        await settle(page);
+        const s = await state(page);
+        if (s.links.length !== want.links) fail(where, `${s.links.length} download links on screen, expected ${want.links}`);
+        if (s.drive !== want.links) fail(where, `${s.drive} Drive links exist in the page, expected ${want.links}`);
+        if (s.missing !== want.missing) fail(where, `"incomplete link" message ${s.missing ? 'shown' : 'not shown'}`);
+        if (s.partial !== want.partial) fail(where, `"one edition missing" note ${s.partial ? 'shown' : 'not shown'}`);
+        if (!s.support) fail(where, 'no support link');
+        if (dialog) fail(where, 'a script from the address ran');
+        if (await page.evaluate(() => document.querySelectorAll('img[src="x"]').length)) fail(where, 'markup from the address was inserted');
+        for (const r of await page.evaluate(spills)) fail(where, r);
+        if (name === 'no ids') await page.screenshot({ path: path.join(SHOTS, 'thanks-390-missing.jpg'), fullPage: true, type: 'jpeg', quality: 70 });
+      });
+    }
   },
 };
 
