@@ -162,7 +162,6 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 36px; }
 .cover img { width: 100%; transform: rotateY(-16deg) rotateX(3deg); transform-origin: left center; box-shadow: -1px 0 0 rgba(255, 255, 255, .12) inset, 18px 22px 50px -14px rgba(0, 0, 0, .85), 0 0 60px -20px rgba(255, 61, 139, .5); transition: transform 1s var(--ease); }
 .cover:hover img { transform: rotateY(-6deg); }
 .buy__price { display: flex; align-items: baseline; gap: .16em; font: 300 clamp(58px, 8vw, 116px)/.92 var(--serif); color: var(--ink); font-feature-settings: 'lnum', 'tnum'; white-space: nowrap; }
-.buy__approx { font-size: .42em; color: var(--muted); }
 .buy__note { margin: 12px 0 26px; font-size: 13px; color: var(--muted); max-width: 44ch; }
 .buy__terms { margin-top: 18px; font-size: 12px; color: var(--muted); }
 .buy__terms a { color: var(--body); }

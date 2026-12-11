@@ -1,7 +1,7 @@
 // Page boot: language and price first (they must always work), then motion.
 import { CONFIG } from './config.js';
-import { applyLang, currentLang, onLangChange, readStoredLang, resolveLang } from './i18n.js';
-import { formatPrice, getUsdBrl } from './price.js';
+import { applyLang, onLangChange, readStoredLang, resolveLang } from './i18n.js';
+import { formatPrice } from './price.js';
 import { rollTo } from './price-roll.js';
 import * as tabs from './tabs.js';
 import * as reveal from './reveal.js';
@@ -14,21 +14,14 @@ const root = document.documentElement;
 const base = root.dataset.root ?? '';
 
 // ── Language and price ───────────────────────────────────────────
-const BOOT_WAIT_MS = 250;    // on load, wait this long for the exchange rate before showing the reserve
-const SWITCH_WAIT_MS = 1200; // on a language switch, the price rolls once, to the real value when it comes in time
-let rate = CONFIG.fallbackUsdBrl;
-let rateState = 'none';      // none → pending → ready
 let shownPrice = null;
-let booted = false;
 let rolling = false;         // switched on with motion
-let hold = 0;
 
-function renderPrice(lang, { roll = true } = {}) {
-  const text = formatPrice(lang, CONFIG.priceUsd, rate);
-  for (const el of document.querySelectorAll('[data-approx]')) el.hidden = lang !== 'pt-BR';
+function renderPrice(lang) {
+  const text = formatPrice(lang);
   if (text === shownPrice) return;
   for (const el of document.querySelectorAll('[data-price]')) {
-    if (roll && rolling && el.hasAttribute('data-price-roll')) rollTo(el, text); else el.textContent = text;
+    if (rolling && el.hasAttribute('data-price-roll')) rollTo(el, text); else el.textContent = text;
   }
   shownPrice = text;
 }
@@ -40,20 +33,7 @@ function renderLinks(lang) {
 
 onLangChange((lang) => {
   renderLinks(lang);
-  clearTimeout(hold);
-  if (lang !== 'pt-BR' || rateState !== 'none') { renderPrice(lang); return; }
-  // The exchange rate is only requested when someone actually reads in Portuguese.
-  rateState = 'pending';
-  // A page that opens in Portuguese shows its price plainly; a later change rolls.
-  const switched = booted;
-  let reserveShown = false;
-  hold = setTimeout(() => { reserveShown = true; renderPrice(currentLang(), { roll: switched }); }, switched ? SWITCH_WAIT_MS : BOOT_WAIT_MS);
-  getUsdBrl().then((result) => {
-    rate = result.rate;
-    rateState = 'ready';
-    clearTimeout(hold);
-    renderPrice(currentLang(), { roll: switched || reserveShown });
-  });
+  renderPrice(lang);
 });
 
 for (const btn of document.querySelectorAll('[data-lang]')) {
@@ -61,7 +41,6 @@ for (const btn of document.querySelectorAll('[data-lang]')) {
 }
 shownPrice = document.querySelector('[data-price]')?.textContent ?? null;
 applyLang(resolveLang(location.search, readStoredLang()));
-booted = true;
 
 // ── Top bar: solid once the page moves, and it marks the section being read ──
 function initNav() {

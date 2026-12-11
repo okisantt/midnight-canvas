@@ -82,7 +82,7 @@ export default {
   'fact.level.v': 'Iniciante, intermediário, avançado e profissional.',
   'fact.delivery.k': 'Entrega',
   'fact.delivery.v': 'Download imediato após o pagamento pelo Stripe.',
-  'price.note': 'Valor aproximado pela cotação de hoje (US$ 8). Pagamento único, sem assinatura.',
+  'price.note': 'Pagamento único, sem assinatura. Fora do Brasil, o valor é US$ 8.',
   'buy.final': 'Todas as vendas são finais.',
   'buy.terms': 'Ler os termos',
   'map.title': 'A jornada do iniciante ao profissional',

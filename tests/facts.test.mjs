@@ -57,3 +57,42 @@ test('English text uses American spelling', () => {
     assert.equal(hit, null, `${page}: British spelling "${hit?.[0]}"`);
   }
 });
+
+// The address the site is published at. Every absolute link to the site itself uses it.
+const SITE = 'https://oki-artisti-digital.web.app/';
+
+test('every absolute address of the site is the published one', () => {
+  const html = read('index.html');
+  assert.ok(html.includes(`<link rel="canonical" href="${SITE}">`), 'canonical');
+  assert.ok(html.includes(`hreflang="pt-BR" href="${SITE}?lang=pt"`), 'hreflang pt-BR');
+  assert.ok(html.includes(`property="og:url" content="${SITE}"`), 'og:url');
+  assert.ok(html.includes(`property="og:image" content="${SITE}assets/img/og.jpg"`), 'og:image');
+  assert.ok(read('legal/index.html').includes(`<link rel="canonical" href="${SITE}legal/">`), 'legal canonical');
+  assert.ok(read('robots.txt').includes(`Sitemap: ${SITE}sitemap.xml`), 'robots.txt');
+  const sitemap = read('sitemap.xml');
+  assert.ok(sitemap.includes(`<loc>${SITE}</loc>`) && sitemap.includes(`<loc>${SITE}legal/</loc>`), 'sitemap.xml');
+  assert.ok(read('README.md').includes(SITE), 'README.md');
+  for (const file of [...PAGES, 'robots.txt', 'sitemap.xml', 'README.md']) {
+    assert.doesNotMatch(read(file), /github\.io/, `${file} still gives the old address`);
+  }
+});
+
+test('the price shown is the price charged, with no estimate', () => {
+  assert.doesNotMatch(read('index.html'), /data-approx|≈/, 'the "approximately" mark is still in the page');
+  assert.ok(en['price.note'].includes(`R$ ${CONFIG.priceBrl.toFixed(2)}`), `en price.note: ${en['price.note']}`);
+  assert.ok(pt['price.note'].includes(`US$ ${CONFIG.priceUsd}`), `pt price.note: ${pt['price.note']}`);
+  for (const page of PAGES) {
+    assert.doesNotMatch(read(page), /exchange rate|cotação|câmbio|AwesomeAPI|Frankfurter|ExchangeRate/i, `${page} still talks about an exchange rate`);
+  }
+  assert.doesNotMatch(read('README.md'), /exchange rate/i, 'README.md still talks about an exchange rate');
+});
+
+test('the hosting setup publishes the pages and nothing else', () => {
+  const hosting = JSON.parse(read('firebase.json')).hosting;
+  assert.equal(hosting.public, '.');
+  // '**/.*' leaves out hidden files; '**/.*/**' leaves out what is inside hidden folders (.git, .shots).
+  for (const skip of ['**/node_modules/**', 'tests/**', 'tools/**', '**/.*', '**/.*/**', 'package.json', 'package-lock.json', 'README.md']) {
+    assert.ok(hosting.ignore.includes(skip), `firebase.json does not leave out ${skip}`);
+  }
+  assert.equal(`https://${JSON.parse(read('.firebaserc')).projects.default}.web.app/`, SITE);
+});

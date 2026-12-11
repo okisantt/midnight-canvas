@@ -16,7 +16,6 @@ const only = arg('--only');
 
 export const VIEWPORTS = [[320, 640], [390, 844], [768, 1024], [1440, 900], [2560, 1440]];
 export const LANGS = ['en', 'pt-BR'];
-const RATE_URLS = ['**/economia.awesomeapi.com.br/**', '**/api.frankfurter.dev/**', '**/open.er-api.com/**'];
 
 const failures = [];
 const fail = (where, what) => { failures.push(`${where}: ${what}`); };
@@ -25,27 +24,26 @@ let server = null;
 let base = arg('--base');
 if (!base) { server = await startServer({ port: 4173 }); base = server.url; }
 base = base.replace(/\/$/, '');
+const HOME = new URL(base).origin;
 const browser = await chromium.launch({ channel: 'msedge', headless: true, args: argv.includes('--no-gpu') ? ['--disable-gpu'] : [] });
 await mkdir(SHOTS, { recursive: true });
 
-// Opens a page with deterministic exchange-rate answers and collects console errors.
+// Opens a page, collects console errors and fails if the page asks anything of another site.
 export async function withPage(opts, fn) {
-  const { viewport = [1440, 900], rate = 'ok', context: ctxOpts = {}, where = 'page' } = opts;
+  const { viewport = [1440, 900], context: ctxOpts = {}, where = 'page' } = opts;
   const context = await browser.newContext({ viewport: { width: viewport[0], height: viewport[1] }, ...ctxOpts });
   const page = await context.newPage();
   const errors = [];
+  const outside = new Set();
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e)));
-  for (const pattern of RATE_URLS) {
-    await context.route(pattern, (route) => {
-      if (rate === 'blocked') return route.abort();
-      if (rate === 'garbage') return route.fulfill({ contentType: 'application/json', body: '{"oops":true}' });
-      return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ USDBRL: { bid: '5.50' }, rates: { BRL: 5.5 } }) });
-    });
-  }
+  context.on('request', (req) => {
+    const url = req.url();
+    if (/^https?:/.test(url) && new URL(url).origin !== HOME) outside.add(new URL(url).origin);
+  });
   try { await fn(page, context); } catch (err) { fail(where, `threw ${err.message.split('\n')[0]}`); }
-  const real = errors.filter((e) => !/ERR_FAILED|ERR_ABORTED|net::|Failed to load resource/.test(e) || rate !== 'blocked');
-  for (const e of real) fail(where, `console error: ${e}`);
+  for (const e of errors) fail(where, `console error: ${e}`);
+  for (const origin of outside) fail(where, `the page sent a request to another site: ${origin}`);
   await context.close();
 }
 

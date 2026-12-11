@@ -1,4 +1,6 @@
 // Behaviour checks for motion, language and price. Loaded by visual-check.mjs.
+import { formatPrice } from '../assets/js/price.js';
+
 export function register({ withPage, fail, base, settle }) {
   const PRICE_BRL = /^R\$\s\d{2,3},\d{2}$/;
   const priceText = (page) => page.locator('#offer [data-price]').first().evaluate((el) => el.textContent.trim());
@@ -136,9 +138,10 @@ export function register({ withPage, fail, base, settle }) {
         await page.waitForTimeout(1500);
         const pt = await priceText(page);
         if (!PRICE_BRL.test(pt)) fail(where, `Portuguese price is "${pt}"`);
-        if (pt.replace(/\s/g, ' ') !== 'R$ 44,00') fail(where, `expected R$ 44,00 from the stubbed rate 5.50, got "${pt}"`);
+        if (pt !== formatPrice('pt-BR')) fail(where, `expected the fixed price ${formatPrice('pt-BR')}, got "${pt}"`);
+        const everywhere = await page.evaluate(() => [...document.querySelectorAll('[data-price]')].map((el) => el.textContent));
+        if (everywhere.some((t) => t !== pt)) fail(where, `not every price on the page changed: ${everywhere.join(' | ')}`);
         if ((await page.evaluate(() => document.documentElement.lang)) !== 'pt-BR') fail(where, 'html lang did not change');
-        if (await page.locator('#offer [data-approx]').first().isHidden()) fail(where, 'the "≈" mark is hidden in Portuguese');
         if ((await page.locator('h2').nth(0).textContent()) !== 'O que tem dentro') fail(where, 'section title was not translated');
         const sample = await page.locator('[data-sample]').first().getAttribute('href');
         if (!sample.includes('amostra-pt-br')) fail(where, `sample link is ${sample}`);
@@ -149,24 +152,21 @@ export function register({ withPage, fail, base, settle }) {
         await page.locator('[data-lang="en"]').first().click();
         await page.waitForTimeout(1200);
         if ((await priceText(page)) !== '$8') fail(where, 'price did not return to $8');
-        if (!(await page.locator('#offer [data-approx]').first().isHidden())) fail(where, 'the "≈" mark shows in English');
       });
     },
 
-    // Exchange-rate services down or broken: the reserve rate is used, nothing breaks.
-    async rates() {
-      for (const rate of ['blocked', 'garbage']) {
-        const where = `rate services ${rate}`;
-        await withPage({ where, rate }, async (page) => {
-          await page.goto(`${base}/?lang=pt`);
-          await settle(page);
-          await page.waitForTimeout(800);
-          const pt = (await priceText(page)).replace(/\s/g, ' ');
-          if (pt !== 'R$ 45,44') fail(where, `expected the reserve price R$ 45,44, got "${pt}"`);
-          const all = await page.evaluate(() => [...document.querySelectorAll('[data-price]')].map((el) => el.textContent));
-          if (all.some((t) => /NaN|undefined|null/.test(t) || !t.trim())) fail(where, `broken price text: ${all.join(' | ')}`);
-        });
-      }
+    // A page opened straight in Portuguese shows the price in reais at once, with no network.
+    async price() {
+      const where = 'price in Portuguese';
+      await withPage({ where, viewport: [390, 844] }, async (page) => {
+        await page.goto(`${base}/?lang=pt`);
+        await settle(page);
+        const all = await page.evaluate(() => [...document.querySelectorAll('[data-price]')].map((el) => el.textContent));
+        if (all.length < 3) fail(where, `only ${all.length} prices on the page`);
+        if (all.some((t) => t !== formatPrice('pt-BR'))) fail(where, `expected ${formatPrice('pt-BR')} everywhere, got: ${all.join(' | ')}`);
+        const note = await page.locator('[data-i18n="price.note"]').first().textContent();
+        if (!note.includes('US$ 8')) fail(where, `the note under the price does not give the dollar price: "${note}"`);
+      });
     },
 
     // Tabs work with the keyboard and show the right panel and picture.

@@ -82,7 +82,7 @@ export default {
   'fact.level.v': 'Beginner, intermediate, advanced and professional.',
   'fact.delivery.k': 'Delivery',
   'fact.delivery.v': 'Instant download after payment through Stripe.',
-  'price.note': 'One-time payment. No subscription.',
+  'price.note': 'One-time payment. No subscription. Buyers in Brazil pay R$ 46.00.',
   'buy.final': 'All sales are final.',
   'buy.terms': 'Read the terms',
   'map.title': 'The journey from beginner to professional',

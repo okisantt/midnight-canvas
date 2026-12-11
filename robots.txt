@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /thanks/
 
-Sitemap: https://okisantt.github.io/midnight-canvas/sitemap.xml
+Sitemap: https://oki-artisti-digital.web.app/sitemap.xml

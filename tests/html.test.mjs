@@ -60,7 +60,7 @@ test('every buy link has a destination without JavaScript', () => {
 test('the page has a share image that exists', () => {
   const m = read('index.html').match(/property="og:image"\s+content="([^"]+)"/);
   assert.ok(m, 'og:image missing');
-  const file = m[1].replace(/^https?:\/\/[^/]+\/midnight-canvas\//, '');
+  const file = m[1].replace(/^https?:\/\/[^/]+\//, '');
   assert.ok(existsSync(path.join(ROOT, file)), `share image missing: ${file}`);
 });
 
