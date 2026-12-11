@@ -57,6 +57,17 @@ test('every buy link has a destination without JavaScript', () => {
   for (const tag of links) assert.match(tag, /\shref="[^"]+"/, `buy link without href: ${tag}`);
 });
 
+test('every buy link opens the Stripe checkout, the same one the script uses', async () => {
+  const { CONFIG } = await import('../assets/js/config.js');
+  assert.match(CONFIG.stripeUrl, /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/, 'CONFIG.stripeUrl is not a Stripe payment link');
+  const links = tags(read('index.html'), 'a').filter((t) => /\bdata-buy\b/.test(t));
+  assert.equal(links.length, 4, 'expected the four buy links');
+  for (const tag of links) {
+    const href = tag.match(/\shref="([^"]+)"/)?.[1];
+    assert.equal(href, CONFIG.stripeUrl, `buy link does not open the checkout: ${tag}`);
+  }
+});
+
 test('the page has a share image that exists', () => {
   const m = read('index.html').match(/property="og:image"\s+content="([^"]+)"/);
   assert.ok(m, 'og:image missing');
