@@ -50,7 +50,7 @@ export default {
 
   'inside.label': 'Conteúdo',
   'inside.title': 'O que tem dentro',
-  'inside.body': 'Seis partes, vinte e oito capítulos e três apêndices. Cada capítulo indica o nível, para o iniciante saber por onde começar e o profissional saber o que pular.',
+  'inside.body': 'Seis partes, vinte e oito capítulos, três apêndices e 93 exercícios. Cada capítulo indica o nível, para o iniciante saber por onde começar e o profissional saber o que pular.',
   'stat.parts': 'partes',
   'stat.chapters': 'capítulos',
   'stat.languages': 'idiomas',
@@ -75,7 +75,7 @@ export default {
 
   'offer.label': 'O Livro',
   'fact.format.k': 'Formato',
-  'fact.format.v': 'PDF, 6 × 9 pol. Confortável no celular, no tablet e no computador.',
+  'fact.format.v': 'PDF de 216 páginas, 15 × 23 cm (6 × 9 pol.). Confortável no celular, no tablet e no computador.',
   'fact.lang.k': 'Idiomas',
   'fact.lang.v': 'Português (Brasil) e inglês. As duas edições estão incluídas.',
   'fact.level.k': 'Níveis',
@@ -136,7 +136,7 @@ export default {
   'thanks.dl.hint': 'Baixar PDF',
   'thanks.partial': 'Um dos dois links de download está faltando neste endereço. Envie uma mensagem ao suporte para receber a outra edição.',
   'thanks.notice': 'Salve os dois arquivos no seu dispositivo agora. Esta página é o seu link de download e não é enviada por e-mail: adicione aos favoritos ou guarde o endereço.',
-  'thanks.licence': 'Sua compra é uma licença pessoal. Não compartilhe os arquivos nem este link.',
+  'thanks.license': 'Sua compra é uma licença pessoal. Não compartilhe os arquivos nem este link.',
   'thanks.help': 'Problema com o download? Envie uma mensagem para Oki Santt no Pinterest:',
   'thanks.missing.label': 'Download',
   'thanks.missing.h1': 'Este link de download está incompleto',

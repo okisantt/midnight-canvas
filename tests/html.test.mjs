@@ -42,7 +42,7 @@ for (const page of PAGES) {
     const dir = path.dirname(path.join(ROOT, page));
     for (const m of html.matchAll(/(?:src|href)="([^"#?]+)(?:[#?][^"]*)?"/g)) {
       const ref = m[1];
-      if (/^(https?:|mailto:|data:)/.test(ref) || ref.includes('/sample/')) continue;
+      if (/^(https?:|mailto:|data:)/.test(ref)) continue;
       // Absolute paths point at the GitHub Pages project root.
       const file = ref.startsWith('/midnight-canvas/') ? path.join(ROOT, ref.slice('/midnight-canvas/'.length)) : path.join(dir, ref);
       const target = existsSync(file) && statSync(file).isDirectory() ? path.join(file, 'index.html') : file;
